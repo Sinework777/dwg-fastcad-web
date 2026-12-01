@@ -1,0 +1,4 @@
+DWG decoding uses LibreDWG (https://www.gnu.org/software/libredwg/) compiled to
+WebAssembly by @mlightcad/libredwg-web 0.8.8 (https://github.com/mlightcad/libredwg-web).
+Both are licensed under the GNU General Public License v3.0 or later.
+Patches: dist/libredwg-web.js convert() bypasses Proxy; wasm initial memory lowered from 1 GB to 256 MB (growable to 4 GB).

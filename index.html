@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#16181D">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>DWG FastCAD</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/cad.css?v=7.8">
+<link rel="stylesheet" href="css/projects.css?v=6.1">
+</head>
+<body>
+<div id="app">
+    <header class="topbar">
+        <button class="icon-btn" id="btn-menu" aria-label="Menu"></button>
+        <div class="title-wrap">
+            <div class="file-title"><span id="file-name">Drawing1.dxf</span><span class="dirty" id="dirty-dot" hidden>●</span></div>
+            <div class="file-sub" id="file-sub">Model</div>
+        </div>
+        <button class="icon-btn" id="btn-undo" aria-label="Undo"></button>
+        <button class="icon-btn" id="btn-redo" aria-label="Redo"></button>
+        <button class="icon-btn" id="btn-find" aria-label="Find text"></button>
+        <button class="icon-btn" id="btn-layers" aria-label="Layers"></button>
+        <button class="icon-btn" id="btn-save" aria-label="Save"></button>
+    </header>
+
+    <nav class="ribbon">
+        <div class="ribbon-tabs" id="ribbon-tabs"></div>
+        <div class="ribbon-tools" id="ribbon-tools"></div>
+    </nav>
+
+    <main class="viewport" id="viewport">
+        <canvas id="cad-canvas"></canvas>
+        <div class="hud-top">
+            <div class="prompt" id="prompt">Open a drawing to get started.</div>
+        </div>
+        <div class="fab-col">
+            <button class="fab" id="fab-fit" aria-label="Zoom extents"></button>
+            <button class="fab" id="fab-in" aria-label="Zoom in"></button>
+            <button class="fab" id="fab-out" aria-label="Zoom out"></button>
+            <button class="fab" id="fab-prev" aria-label="Previous view"></button>
+            <button class="fab exit-fs" id="fab-exitfs" aria-label="Exit full screen"></button>
+        </div>
+        <div class="context-bar" id="context-bar"></div>
+        <div class="sel-bar" id="sel-bar"></div>
+        <div class="measure-card" id="measure-card"></div>
+    </main>
+
+    <div class="cmdline" id="cmdline"></div>
+
+    <div class="layout-bar"><div class="space-toggle" id="space-toggle"></div></div>
+
+    <div class="statusbar">
+        <button class="coords" id="coords">0.00, 0.00</button>
+        <div class="toggles">
+            <button class="tog on" id="tog-snap">OSNAP</button>
+            <button class="tog" id="tog-ortho">ORTHO</button>
+            <button class="tog" id="tog-polar">POLAR</button>
+            <button class="tog" id="tog-grid">GRID</button>
+            <button class="tog" id="tog-lwt">LWT</button>
+            <button class="tog color-tog" id="tog-color" aria-label="Colour"><span class="swatch-sm" id="color-swatch"></span></button>
+            <button class="tog" id="tog-cmd" aria-label="Command line"></button>
+        </div>
+    </div>
+
+
+    <aside class="drawer left" id="menu-drawer"></aside>
+    <aside class="drawer right" id="layer-drawer">
+        <div class="drawer-head"><span>Layers</span><button class="icon-btn" id="layers-close" aria-label="Close"></button></div>
+        <div class="drawer-body" id="layer-list"></div>
+    </aside>
+    <section class="sheet" id="props-sheet"></section>
+    <section class="sheet" id="find-sheet"></section>
+    <section class="sheet" id="lib-sheet"></section>
+    <section class="sheet" id="files-sheet"></section>
+
+    <div class="start" id="start-screen">
+        <div class="start-inner">
+            <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>DWG FastCAD</h1><p>View, measure and edit DWG &amp; DXF drawings</p></div></div>
+            <div class="start-actions">
+                <button class="big-btn primary" id="start-open"><span class="bi"></span><span><b>Open drawing</b><small>DWG or DXF from your phone, Drive, email…</small></span></button>
+                <button class="big-btn" id="start-design"><span class="bi"></span><span><b>Building design</b><small>Structural, electrical, sanitary and ventilation drawings from the architectural drawing</small></span></button>
+                <button class="big-btn" id="start-boq"><span class="bi"></span><span><b>Project BOQ</b><small>Pick the AR, ST, SN and EL drawings and get one priced bill</small></span></button>
+                <button class="big-btn" id="start-new"><span class="bi"></span><span><b>New drawing</b><small>Start from an empty sheet</small></span></button>
+                <button class="big-btn" id="start-guide"><span class="bi"></span><span><b>Drawing guide</b><small>International symbols, abbreviations and notation</small></span></button>
+                <button class="big-btn" id="start-sample"><span class="bi"></span><span><b>Sample floor plan</b><small>Try the tools on an example</small></span></button>
+            </div>
+            <div class="recent-head">Recent</div>
+            <div class="recent" id="recent-list"></div>
+            <div class="start-foot">Developed by <b>Ethio Builders S.C</b> · <button class="link-btn" id="start-about">About</button></div>
+        </div>
+    </div>
+    <input type="file" id="file-input" accept=".dwg,.dxf,application/acad,image/vnd.dwg,application/dxf" hidden>
+</div>
+
+<script src="js/acad-host.js?v=1"></script>
+<script src="js/storage-guard.js?v=6.1"></script>
+<script src="js/cad-core.js?v=5.2"></script>
+<script src="js/ui.js?v=5.21"></script>
+<script src="js/boundary.js?v=5.2"></script>
+<script src="js/dxf-parser.js?v=5.2"></script>
+<script src="js/dxf-writer.js?v=5.2"></script>
+<script src="js/dxf2000-writer.js?v=5.2"></script>
+<script src="js/plot-styles.js?v=5.2"></script>
+<script src="js/pdf-writer.js?v=5.2"></script>
+<script src="js/svg-writer.js?v=5.2"></script>
+<script src="js/dwg-preview.js?v=5.2"></script>
+<script src="js/dwg-loader.js?v=5.21"></script>
+<script src="js/spatial-index.js?v=5.2"></script>
+<script src="lib/hershey/hershey-fonts.js?v=5.2"></script>
+<script src="js/cad-fonts.js?v=5.2"></script>
+<script src="js/cad-engine.js?v=5.22"></script>
+<script src="js/viewer3d.js?v=5.2"></script>
+<script src="js/library.js?v=5.2"></script>
+<script src="js/compare.js?v=5.2"></script>
+<script src="js/tools.js?v=5.2"></script>
+<script src="js/command-bar.js?v=5.21"></script>
+<script src="js/layer-manager.js?v=5.2"></script>
+<script src="js/properties-panel.js?v=5.2"></script>
+<script src="js/xlsx-writer.js?v=5.2"></script>
+<script src="js/xlsx-reader.js?v=7.0"></script>
+<script src="js/rate-lib.js?v=7.0"></script>
+<script src="js/drawing-std.js?v=7.4"></script>
+<script src="js/takeoff.js?v=7.1"></script>
+<script src="js/bbs.js?v=5.2"></script>
+<script src="js/takeoff-ui.js?v=6.7"></script>
+<script src="js/arch-takeoff.js?v=7.7"></script>
+<script src="js/arch-takeoff-ui.js?v=6.5"></script>
+<script src="js/mep-takeoff.js?v=7.7"></script>
+<script src="js/mep-takeoff-ui.js?v=7.0"></script>
+<script src="js/full-boq.js?v=7.6"></script>
+<script src="js/project-boq.js?v=7.1"></script>
+<script src="js/full-boq-ui.js?v=7.1"></script>
+<script src="js/drawing-guide-ui.js?v=7.3"></script>
+<script src="js/building-model.js?v=1"></script>
+<script src="js/mep-design.js?v=es16"></script>
+<script src="js/mep-design-ui.js?v=es4"></script>
+<script src="js/es-zones.js?v=1"></script>
+<script src="js/es-codes.js?v=1"></script>
+<script src="lib/structdrafter/structural-drafter.js?v=39"></script>
+<script src="js/struct-reader.js?v=10"></script>
+<script src="js/struct-drafter-ui.js?v=19"></script>
+<script src="js/service-sheets.js?v=10"></script>
+<script src="js/design-hub.js?v=1"></script>
+<script src="js/about.js?v=6.2"></script>
+<script src="js/project-core.js?v=6.3"></script>
+<script src="js/project-store.js?v=6.0"></script>
+<script src="js/project-ui.js?v=6.3"></script>
+<script src="js/pdf-import.js?v=6.0"></script>
+<script src="js/app.js?v=7.4121"></script>
+</body>
+</html>

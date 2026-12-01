@@ -1,0 +1,39 @@
+{
+  "name": "DWG FastCAD - Reader & Editor",
+  "short_name": "DWG CAD",
+  "description": "High-performance DWG & DXF CAD Viewer and Editor for Android",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121216",
+  "theme_color": "#1e1e24",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "name": "CAD Drawing Files",
+      "accept": {
+        "application/acad": [".dwg"],
+        "application/x-dwg": [".dwg"],
+        "image/vnd.dwg": [".dwg"],
+        "application/dxf": [".dxf"],
+        "text/plain": [".dxf"]
+      }
+    }
+  ],
+  "categories": ["productivity", "utilities", "design"]
+}
