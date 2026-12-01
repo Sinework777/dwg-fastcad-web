@@ -54,6 +54,7 @@
         ['foundation', 'Foundation', [['auto', 'Auto'], ['pads', 'Pads + tie beams'], ['strip', 'Strip footings'], ['raft', 'Raft'], ['piles', 'Piles']]],
         ['analysis', 'Analysis', [['3d', '3D frame'], ['simple', 'Simplified']]],
         ['seismicMethod', 'Earthquake analysis', [['modal', 'Modal response spectrum'], ['lateral', 'Lateral force method']]],
+        ['roofType', 'Roof', [['auto', 'As the architect shows (trusses under a sheeted roof)'], ['slab', 'Concrete slab only'], ['eucalyptus', 'Eucalyptus trusses and sheeting'], ['rhs', 'Steel hollow-section trusses and sheeting']]],
         ['sheetLimit', 'Number of sheets', [['yes', 'At most floors + foundation + 2 (drawings share sheets)'], ['no', 'One drawing a sheet, as many as it takes']]],
         ['maxBarDia', 'Largest bar', [['0', 'By the height: Ø14 to G+2, Ø20 to G+8, Ø24 above'], ['14', 'Ø14'], ['16', 'Ø16'], ['20', 'Ø20'], ['24', 'Ø24'], ['32', 'No limit']]],
         ['grouping', 'Group similar beams, columns and footings', [['0.1', 'Yes, within 10 % more steel (fewer sheets)'], ['0.2', 'Yes, within 20 % more steel (fewest sheets)'], ['0', 'Identical members only (least steel)']]],
@@ -141,7 +142,7 @@
             this.plans = plans; this.floorChoice = null; this.planChoice = null; this.heightsEdited = false;
             const d = engine.drawing.header || {};
             this.unit = store.get('unit', 'auto');
-            const OFFICE = { materials: 'code', grouping: '0.1', sheetLimit: 'yes', maxBarDia: '0', fck: 25, fyk: 500, storeyHeight: 3200, minSlabThickness: 150, minBeamDepth: 400, slabMaxSpacing: 200, minBeamBars: 3, minSlabBar: 10, wallDensity: 14 };
+            const OFFICE = { materials: 'code', grouping: '0.1', sheetLimit: 'yes', maxBarDia: '0', roofType: 'auto', fck: 25, fyk: 500, storeyHeight: 3200, minSlabThickness: 150, minBeamDepth: 400, slabMaxSpacing: 200, minBeamBars: 3, minSlabBar: 10, wallDensity: 14 };
             // once, on settings saved before these starting values existed: values still at the old defaults move to the office's
             if (!store.get('office1', false)) { const sv = store.get('params', null), D0 = S().DEFAULT_PARAMS; if (sv) { for (const k in OFFICE) if (sv[k] === undefined || sv[k] === D0[k]) sv[k] = OFFICE[k]; store.set('params', sv); } store.set('office1', true); }
             // grades from the Ethiopian codes (ES EN 1992-1-1 Table E.1N and Annex C) unless set by hand afterwards
@@ -596,6 +597,10 @@
                 const upper = ups.length ? ups.map(u => { let lay = null; if (auto && u.read) { try { lay = R.toLayout(u.read); } catch (e) { lay = null; } } return { doc: lay || u.doc, layers: L, from: u.from, alignOrigins: !(lay && u.read.aligned) }; }) : undefined;
                 this.params.floorNames = (this.floors || []).length === this.params.storeys ? this.floors.map(f => f.name) : undefined;
                 if (this.params.storeyHeights && this.params.storeyHeights.length !== this.params.storeys) { const l = this.params.storeyHeights; this.params.storeyHeights = Array.from({ length: this.params.storeys }, (_, i) => l[Math.min(i, l.length - 1)]); }
+                // the roof: trusses where the architect's notes show a sheeted roof (or as set), else the concrete slab
+                { const rt = this.params.roofType || 'auto'; let ri = null; try { ri = R.roofInfo(engine.drawing); } catch (e) { ri = null; }
+                  const base = ri || { material: 'eucalyptus', spacing: 1200, pitch: 15, purlin: { b: 50, h: 70, spacing: 900, material: 'zigba' }, cover: 'EGA ROOF SHEET', source: [] };
+                  this.params.roofTruss = rt === 'slab' ? null : rt === 'auto' ? ri : Object.assign({}, base, { material: rt, purlin: Object.assign({}, base.purlin, { material: rt === 'rhs' ? 'rhs' : 'zigba' }) }); }
                 this.result = auto ? S().generateFromLayout(R.toLayout(this.read), this.params, upper) : S().generate(this.doc, L, this.params, this.unit, upper);
                 this.error = ''; this.tab = 'result'; this.sub = ''; this.sheetId = '';
                 // the layout as corrected here is what the services drawings show and are checked against

@@ -47,6 +47,31 @@
     }
 
     /** Model space with blocks expanded, as simple shapes in drawing units. */
+    /**
+     * The roof as the architect calls it up in the notes of the drawing: the covering (EGA, corrugated sheet, tile),
+     * the trusses (eucalyptus poles or steel hollow sections, their spacing), the purlins (size and spacing) and the pitch.
+     * null where the drawing shows no sheeted roof: the roof is then the concrete slab.
+     */
+    function roofInfo(d, flat) {
+      const T = (flat || flatten(d)).filter(e => e.t === 'T' && e.text && e.text.length < 90).map(e => String(e.text).replace(/\s+/g, ' ').trim().toUpperCase());
+      const has = re => T.filter(t => re.test(t));
+      const cover = has(/\bEGA\b|\bC\.?\s?I\.?\s?S\b|CORRUGATED|SHEET METAL RO|TILE ROOF/), truss = has(/TRUSS|RAFTER/), purl = has(/PURLIN/);
+      if (!cover.length && !truss.length) return null;
+      const count = l => { const m = new Map(); for (const t of l) m.set(t, (m.get(t) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]).map(q => q[0]); };
+      const cv = count(cover), tr = count(truss), pu = count(purl), all = tr.concat(pu).join(' | ');
+      const cm = (re, lo, hi) => { const m = re.exec(all); if (!m) return 0; const v = parseFloat(m[1]); return v >= lo && v <= hi ? v : 0; };
+      // "C/C120CM TRUSS MEMBER", "C/C90CM5X7CM ZIGBA PURLIN", "5*7CM ZIGBA PURLIN", "Ø10 EUCALYPTUS ..."
+      const tSp = (/C\/C\s*(\d{2,3})\s*CM[^|]*TRUSS/.exec(all) || [])[1], pSp = (/C\/C\s*(\d{2,3})\s*CM[^|]*PURLIN/.exec(all) || [])[1];
+      const pSz = /(\d{1,2})\s*(?:CM|MM)?\s*[X*]\s*(\d{1,2})\s*(?:CM|MM)?[^|]*PURLIN/.exec(all), dia = cm(/[Ø@]\s*(\d{1,2})\s*(?:CM)?\s*(?:EUCALYPTUS|RAFTER|HORIZONTAL|DIAGONAL)/, 6, 20);
+      const steel = /RHS|STEEL|METAL|LTZ/.test(tr.join(' ')) && !/EUCALYPT|ZIGBA|TIMBER|WOOD/.test(tr.join(' '));
+      const pitchT = T.map(t => /(\d{1,2}(?:\.\d)?)\s*(?:°|DEG)/.exec(t)).filter(Boolean).map(m => parseFloat(m[1])).filter(v => v >= 8 && v <= 40)[0];
+      const slopeT = T.map(t => /SLOPE\s*(\d{1,2}(?:\.\d)?)\s*%|(\d{1,2}(?:\.\d)?)\s*%\s*SLOPE/.exec(t)).filter(Boolean).map(m => parseFloat(m[1] || m[2])).filter(v => v >= 10 && v <= 80)[0];
+      const b = pSz ? Math.min(+pSz[1], +pSz[2]) * 10 : 50, h = pSz ? Math.max(+pSz[1], +pSz[2]) * 10 : 70;
+      return { material: steel ? 'rhs' : 'eucalyptus', spacing: tSp ? +tSp * 10 : 1200, pitch: pitchT || (slopeT ? Math.round(Math.atan(slopeT / 100) * 180 / Math.PI) : 15), memberDia: dia ? dia * 10 : undefined,
+        purlin: { b, h, spacing: pSp ? +pSp * 10 : 900, material: steel && !/ZIGBA|TIMBER|WOOD/.test(pu.join(' ')) ? 'rhs' : 'zigba' },
+        cover: (cv[0] || 'EGA ROOFING').replace(/ ROOF COVER| ROOFING/, ' ROOF SHEET'), source: cv.slice(0, 1).concat(tr.slice(0, 2), pu.slice(0, 1)) };
+    }
+
     function flatten(d) {
         const C = Core(), M = C.M, out = [];
         const layLt = n => { const l = d.layers && d.layers[n]; return (l && l.linetype) || ''; };
@@ -884,7 +909,7 @@
         return out;
     }
 
-    const StructReader = { complete, storeyHeights, stairWells, flatten, read, toLayout, footprint, retrace, floorInfo, floorStack, floorName, reconcile, shiftRead, slabBays, openNodes, tidy };
+    const StructReader = { complete, storeyHeights, stairWells, roofInfo, flatten, read, toLayout, footprint, retrace, floorInfo, floorStack, floorName, reconcile, shiftRead, slabBays, openNodes, tidy };
     global.StructReader = StructReader;
     if (typeof module !== 'undefined' && module.exports) module.exports = StructReader;
 })(typeof window !== 'undefined' ? window : globalThis);
